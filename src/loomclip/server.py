@@ -9,6 +9,7 @@ from .storage import Problem, encoded
 
 
 ROOT_ROUTE = '/api/spares'
+REPLENISH_ROUTE = '/api/replenishment'
 MAX_BODY = 1_000_000
 LOG = logging.getLogger(__name__)
 
@@ -40,7 +41,12 @@ class Service(ThreadingHTTPServer):
 
     def routes(self):
         base = ['GET /healthz', 'GET /routes', f'POST {ROOT_ROUTE}', f'GET {ROOT_ROUTE}/receipt?request_id=…',
-                f'POST {ROOT_ROUTE}/feedback', 'GET /api/admin/editions']
+                f'POST {ROOT_ROUTE}/feedback', 'GET /api/admin/editions',
+                f'POST {REPLENISH_ROUTE}/orders', f'GET {REPLENISH_ROUTE}/orders?order_id=…',
+                f'POST {REPLENISH_ROUTE}/pickups', f'POST {REPLENISH_ROUTE}/cancellations',
+                f'POST {REPLENISH_ROUTE}/expire', f'GET {REPLENISH_ROUTE}/balances?identifier=…',
+                f'POST {ROOT_ROUTE}/replenish', f'POST {ROOT_ROUTE}/pickup',
+                f'POST {ROOT_ROUTE}/cancel-order', f'GET {ROOT_ROUTE}/replenishment?order_id=…']
         return base + [f'POST /api/admin/{name}' for name in self.desk.commands]
 
 
@@ -103,7 +109,73 @@ class JSONHandler(BaseHTTPRequestHandler):
             if len(ids) != 1:
                 raise Problem('invalid_request_id', 'send one receipt identifier', 400)
             return server.desk.receipt(actor, ids[0])
+        replenishment = self.dispatch_replenishment(found)
+        if replenishment is not None:
+            return replenishment
         raise Problem('route_missing', 'consult GET /routes', 404)
+
+    def dispatch_replenishment(self, found):
+        server = self.server
+        path = found.path
+        command = self.command
+        parameters = parse_qs(found.query, keep_blank_values=True, max_num_fields=8)
+
+        def one(name):
+            values = parameters.get(name, [])
+            return values[0] if len(values) == 1 and values[0] else None
+
+        handled = (
+            path in (REPLENISH_ROUTE + '/orders', REPLENISH_ROUTE + '/slips',
+                     REPLENISH_ROUTE + '/issue', REPLENISH_ROUTE + '/pickups',
+                     REPLENISH_ROUTE + '/confirm', REPLENISH_ROUTE + '/cancellations',
+                     REPLENISH_ROUTE + '/cancel', REPLENISH_ROUTE + '/expire',
+                     REPLENISH_ROUTE + '/balances', ROOT_ROUTE + '/replenish',
+                     ROOT_ROUTE + '/pickup', ROOT_ROUTE + '/cancel-order',
+                     ROOT_ROUTE + '/replenishment')
+            or path.startswith(REPLENISH_ROUTE + '/orders/')
+            or path.startswith(REPLENISH_ROUTE + '/slips/')
+        )
+        if not handled:
+            return None
+        actor = server.principal(self.headers.get('Authorization'))
+
+        if path in (REPLENISH_ROUTE + '/orders', REPLENISH_ROUTE + '/slips',
+                    REPLENISH_ROUTE + '/issue') and command == 'POST':
+            return server.desk.replenish(self.payload(), actor)
+        if path in (REPLENISH_ROUTE + '/orders', REPLENISH_ROUTE + '/slips') and command == 'GET':
+            order_id = one('order_id')
+            return server.desk.replenishment_order(actor, order_id) if order_id else \
+                server.desk.list_replenishment_orders(actor)
+        if (path.startswith(REPLENISH_ROUTE + '/orders/')
+                or path.startswith(REPLENISH_ROUTE + '/slips/')) and command == 'GET':
+            prefix = REPLENISH_ROUTE + ('/orders/' if path.startswith(REPLENISH_ROUTE + '/orders/') else '/slips/')
+            order_id = path.removeprefix(prefix).strip('/')
+            if not order_id or '/' in order_id:
+                raise Problem('invalid_order_id', 'send one order identifier', 400)
+            return server.desk.replenishment_order(actor, order_id)
+        if path in (REPLENISH_ROUTE + '/pickups', REPLENISH_ROUTE + '/confirm') and command == 'POST':
+            return server.desk.confirm_pickup(actor, self.payload())
+        if path in (REPLENISH_ROUTE + '/cancellations', REPLENISH_ROUTE + '/cancel') and command == 'POST':
+            return server.desk.cancel_replenishment(actor, self.payload())
+        if path == REPLENISH_ROUTE + '/expire' and command == 'POST':
+            declared = self.headers.get('Content-Length', '0')
+            has_body = declared.isascii() and declared.isdecimal() and int(declared) > 0
+            return server.desk.expire_replenishment(self.payload() if has_body else {})
+        if path == REPLENISH_ROUTE + '/balances' and command == 'GET':
+            return server.desk.replenishment_balances(one('identifier'))
+        # 检索入口下的等价别名，方便从 /api/spares 一个入口完成补件闭环。
+        if path == ROOT_ROUTE + '/replenish' and command == 'POST':
+            return server.desk.replenish(self.payload(), actor)
+        if path == ROOT_ROUTE + '/pickup' and command == 'POST':
+            return server.desk.confirm_pickup(actor, self.payload())
+        if path == ROOT_ROUTE + '/cancel-order' and command == 'POST':
+            return server.desk.cancel_replenishment(actor, self.payload())
+        if path == ROOT_ROUTE + '/replenishment' and command == 'GET':
+            order_id = one('order_id')
+            if not order_id:
+                raise Problem('invalid_order_id', 'send one order identifier', 400)
+            return server.desk.replenishment_order(actor, order_id)
+        return None
 
     def respond(self):
         try:

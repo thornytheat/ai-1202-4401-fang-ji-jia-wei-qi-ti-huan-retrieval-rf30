@@ -39,3 +39,20 @@ docker compose down
 ```
 
 使用 `POST /api/spares` 提交查询，`GET /api/spares/receipt?request_id=…` 回读判断，`POST /api/spares/feedback` 记反馈。变更接口需要 `SEARCH_OPERATOR_KEY`。通过 `SEARCH_READER_KEYS` 配置可读取授权条目的身份。两项均由环境注入。查询与管理的字段字典见 [接口与运行数据](docs/SPEC.md)。
+
+## 停机补件单（余量分配与并发仲裁）
+
+从同一检索入口的合格推荐出发，按仓库可发余量出补件单：签发即占位，仓库确认实领立即扣账，同确认号重试只生效一次，原单照旧可查；撤单或超期只退回未领占位；单一料号不足时按合格推荐料号凑量，凑不齐报缺；两张单并发争最后一批件时由系统按急修/优先级/临期规则裁定占位留在原单还是腾给急修，结果写清可领数量与依据。完整口径见 [补件单约定](docs/REPLENISHMENT.md)。
+
+```sh
+python3 -m loomclip replenish-demo                       # 全流程脚本走查（临时库）
+python3 -m loomclip --db state/desk.sqlite3 stock sample_data/stock_register.json
+python3 -m loomclip --db state/desk.sqlite3 replenish --input sample_data/replenish_request.json
+python3 -m loomclip --db state/desk.sqlite3 slip RP-EXAMPLE-0001
+```
+
+HTTP 入口：`POST /api/replenishment/orders`、`GET /api/replenishment/orders?order_id=…`、`POST /api/replenishment/pickups`、`POST /api/replenishment/cancellations`、`POST /api/replenishment/expire`、`GET /api/replenishment/balances`，以及 `/api/spares/replenish` 等别名；库存登记走 `POST /api/admin/stock`（operator key）。
+
+```sh
+.venv/bin/python -m pytest -q tests/test_replenishment.py
+```

@@ -17,6 +17,12 @@ def load_scenario(dirty=False):
         return json.load(handle)
 
 
+def load_stock_scenario():
+    path = ROOT/'sample_data'/'stock_register.json'
+    with path.open(encoding='utf-8') as handle:
+        return json.load(handle)
+
+
 def stage_initial(desk, maintenance_book_data):
     with desk.ledger.transaction(writing=True) as maintenance_book_transaction:
         if maintenance_book_transaction.edition('catalog').generation:

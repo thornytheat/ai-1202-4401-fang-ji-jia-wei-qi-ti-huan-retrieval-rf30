@@ -1,0 +1,28 @@
+{
+  "rows": [
+    {
+      "identifier": "spares-north",
+      "on_hand": 5,
+      "qualified": true,
+      "note": "原厂夹纬器（登记点1），直替原件"
+    },
+    {
+      "identifier": "spares-central",
+      "on_hand": 3,
+      "qualified": true,
+      "note": "短耳替补夹纬器，尺寸兼容已校核"
+    },
+    {
+      "identifier": "spares-west",
+      "on_hand": 4,
+      "qualified": true,
+      "note": "岛式夹纬器，带 certified_adapter 标记"
+    },
+    {
+      "identifier": "spares-training",
+      "on_hand": 2,
+      "qualified": false,
+      "note": "测绘用样本，parts_quarantined，禁止领用"
+    }
+  ]
+}

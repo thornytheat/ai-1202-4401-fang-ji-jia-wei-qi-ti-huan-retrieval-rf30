@@ -72,3 +72,10 @@ class ReplacementSlipReceipts:
                        {'signature': signature, 'subject': answer['subject'], 'note': action.note,
                         'variant': routing.get('variant'), 'experiment': routing.get('name')})
         return {'action_id': action.action_id, 'recorded_at': time, 'duplicate': False}
+
+
+# M8 补件单（仓库余量、占位、实领与并发仲裁）的服务别名；实现位于 loomclip.replenishment。
+from ..replenishment.service import ReplenishmentDesk, ReplenishmentService  # noqa: E402
+
+ReplenishmentSlipService = ReplenishmentService
+ReplenishmentSlipDesk = ReplenishmentDesk

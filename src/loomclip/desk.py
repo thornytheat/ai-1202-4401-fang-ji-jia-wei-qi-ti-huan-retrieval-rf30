@@ -11,6 +11,8 @@ from .wear_history.service import WearHistoryObservations, freshness, selection_
 from .fit_shortlist.service import FitShortlistDeskDecision
 from .replacement_slip.contracts import ReplacementSlipBinding
 from .replacement_slip.service import ReplacementSlipReceipts
+from .replenishment.contracts import Candidate, ReplenishmentRequest
+from .replenishment.service import ReplenishmentService
 
 
 
@@ -26,10 +28,11 @@ class SparesDesk:
         self.features = WearHistoryObservations(settings)
         self.decider = FitShortlistDeskDecision(settings)
         self.receipts = ReplacementSlipReceipts(settings)
+        self.replenishment = ReplenishmentService(settings, clock=self.clock)
         self.experiments = None
         self.commands = {'stage': self.catalog.stage, 'publish': self.catalog.publish, 'restore': self.catalog.restore,
                          'lexicon': self.rewrite.update, 'restrictions': self.policies.update,
-                         'observations': self.features.append}
+                         'observations': self.features.append, 'stock': self.replenishment.load_stock}
         self.streams = ['catalog', 'lexicon', 'restrictions', 'observations']
         if self.experiments is not None:
             self.streams.append('experiments')
@@ -135,3 +138,81 @@ class SparesDesk:
             now = self.clock()
             return self.receipts.feedback(maintenance_book_transaction, mechanic, worksheet_form, now, self._live(maintenance_book_transaction, now),
                                           lambda proposal_result: self.receipts.recheck(maintenance_book_transaction, proposal_result, mechanic, now, self.catalog, self.policies))
+
+    # ------------------------------------------------------------------
+    # M8 补件单：按余量可领、占位/实领/退回、合格凑量与并发仲裁
+    # ------------------------------------------------------------------
+    def _replenishment_recommendations(self, request, mechanic):
+        """复用检索入口的准入与兼容校核，取完整合格推荐排序（不受本次需求量截断）。"""
+        if not request.search:
+            return ()
+        search_document = dict(request.search)
+        # 推荐探测使用独立回执号，避免与业务查询的同号重试摘要冲突。
+        search_document['request_id'] = f'{request.order_id}:recommend'
+        search_document['amount'] = self.settings['max_request']
+        search_document['limit'] = self.settings['display_limit']
+        verdict = self.search(search_document, mechanic)
+        return tuple(Candidate(identifier=line['identifier'], rank=index, source='search',
+                               title=line.get('title', ''), reason=line.get('reason', ''))
+                     for index, line in enumerate(verdict.get('part_numbers', ())))
+
+    def replenish(self, worksheet_form, mechanic='reader'):
+        """从补件检索入口出一张按余量可领的补件单。"""
+        mechanic = key(mechanic, 'actor')
+        now = self.clock()
+        request = ReplenishmentRequest.read(worksheet_form, mechanic, now, self.settings)
+        recommendation = self._replenishment_recommendations(request, mechanic)
+        with self.ledger.transaction(writing=True) as journal:
+            return self.replenishment.issue(journal, request, mechanic, now, recommendation=recommendation)
+
+    issue_replenishment = replenish
+    create_replenishment_order = replenish
+    issue_replenishment_slip = replenish
+
+    def confirm_pickup(self, mechanic, worksheet_form):
+        """仓库确认实领；同一确认号重试只生效一次。"""
+        mechanic = key(mechanic, 'actor')
+        now = self.clock()
+        with self.ledger.transaction(writing=True) as journal:
+            return self.replenishment.confirm_pickup(journal, worksheet_form, mechanic, now)
+
+    pickup = confirm_pickup
+    receive_pickup = confirm_pickup
+    confirm_receipt = confirm_pickup
+
+    def cancel_replenishment(self, mechanic, worksheet_form):
+        """撤单：只把未领占位退回可发余量。"""
+        mechanic = key(mechanic, 'actor')
+        now = self.clock()
+        with self.ledger.transaction(writing=True) as journal:
+            return self.replenishment.cancel(journal, worksheet_form, mechanic, now)
+
+    cancel_order = cancel_replenishment
+
+    def expire_replenishment(self, worksheet_form=None, mechanic='system'):
+        """超期扫描：到期补件单的未领占位退回可发余量。"""
+        now = self.clock()
+        with self.ledger.transaction(writing=True) as journal:
+            return self.replenishment.expire(journal, worksheet_form or {}, mechanic, now)
+
+    expire_orders = expire_replenishment
+
+    def replenishment_order(self, mechanic, order_id):
+        """回读原补件单（含实领进度、仲裁记录与最新余量）。"""
+        mechanic = key(mechanic or 'reader', 'actor')
+        now = self.clock()
+        with self.ledger.transaction(writing=True) as journal:
+            return self.replenishment.get(journal, order_id, mechanic, now)
+
+    get_replenishment_order = replenishment_order
+    replenishment_receipt = replenishment_order
+
+    def list_replenishment_orders(self, mechanic=None, status=None):
+        with self.ledger.transaction() as journal:
+            return self.replenishment.list_orders(journal, mechanic, status)
+
+    def replenishment_balances(self, identifier=None):
+        with self.ledger.transaction() as journal:
+            return self.replenishment.balances(journal, identifier)
+
+    stock_balances = replenishment_balances

@@ -1,0 +1,12 @@
+{
+  "order_id": "RP-EXAMPLE-0001",
+  "subject": "二排剑杆织机停机补件",
+  "text": "剑杆夹头",
+  "needle_gap": 3.2,
+  "at": 1780000400,
+  "identifier": "spares-north",
+  "quantity": 3,
+  "urgent": false,
+  "expires_at": 1780002200,
+  "note": "夹口磨损停机，按可发余量出单"
+}

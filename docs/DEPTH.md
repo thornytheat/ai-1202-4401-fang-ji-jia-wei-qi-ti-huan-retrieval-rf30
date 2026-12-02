@@ -13,6 +13,7 @@
 | M5 特征兼容 | 按采样和到达双时点读取磨损毫米，并提供明确的目录兜底。 | observations | `src/loomclip/wear_history/contracts.py` `src/loomclip/wear_history/history.py` `src/loomclip/wear_history/service.py` | `tests/test_wear_history.py` |
 | M6 业务裁决 | 按照目录、匹配证据和实测信号编排尺寸兼容的夹纬器替换料号。 | spares | `src/loomclip/fit_shortlist/contracts.py` `src/loomclip/fit_shortlist/selection.py` `src/loomclip/fit_shortlist/service.py` | `tests/test_fit_shortlist.py` |
 | M7 签发和回读 | 生成尺寸兼容的夹纬器替换料号的可追溯摘要，根据实时生效版本校验反馈与回读。 | receipt、feedback | `src/loomclip/replacement_slip/contracts.py` `src/loomclip/replacement_slip/audit.py` `src/loomclip/replacement_slip/service.py` | `tests/test_replacement_slip.py` |
+| M8 补件单余量与仲裁 | 从检索入口出按余量可领的补件单；实领幂等扣账、撤单/超期退回未领占位、合格推荐凑量报缺、并发争用仲裁。 | replenish、pickup、cancel-order、expire、slip、balances、stock | `src/loomclip/replenishment/contracts.py` `src/loomclip/replenishment/store.py` `src/loomclip/replenishment/allocation.py` `src/loomclip/replenishment/service.py` `src/loomclip/replenishment/walkthrough.py` | `tests/test_replenishment.py` |
 
 ## 边界与回归验证
 
@@ -28,5 +29,12 @@
 | TRAP-50 | 两个通道原始分数尺度不同 | 原始分值较大的路线盖过其他候选 | 按名次融合并用固定输入对账 | `src/loomclip/part_recall/matching.py` | `tests/test_part_recall.py::TestRecall::test_reciprocal_rank_resists_raw_score_scale` |
 | TRAP-53 | 无关的长查询和当前请求混跑 | 跨请求状态影响当前分数 | 每个查询用自己的词集合与上下文 | `src/loomclip/part_recall/service.py` | `tests/test_part_recall.py::TestRecall::test_prior_query_does_not_change_scores_for_current_request` |
 | TRAP-54 | 更新词典、目录或权限后继续使用旧回执 | 新版本仍返回旧候选或旧证据 | 为索引键和回执绑定上游版本 | `src/loomclip/replacement_slip/audit.py` | `tests/test_replacement_slip.py::TestReceipt::test_stale_receipt_rejected_even_on_repeat` |
+| TRAP-55 | 同补件单号重复提交 | 重试重复占位、重复出单 | 单号+参数摘要幂等，异参 409，原单快照照旧回读 | `src/loomclip/replenishment/service.py` | `tests/test_replenishment.py::TestBalanceAndLifecycle::test_issue_claims_against_available_balance_and_retry_is_stable` |
+| TRAP-56 | 同一实领确认号重试 | 重复扣账、库存超扣 | 确认号主键+内容摘要，重复返回 `duplicate` 且不二次扣减 | `src/loomclip/replenishment/service.py` | `tests/test_replenishment.py::TestBalanceAndLifecycle::test_pickup_deducts_stock_immediately_and_confirmation_retry_once` |
+| TRAP-57 | 部分实领后撤单/超期 | 把已实领件也退回余量 | 只释放 `allocated-picked` 的未领占位，已领部分不回退 | `src/loomclip/replenishment/service.py` | `tests/test_replenishment.py::TestBalanceAndLifecycle::test_cancel_returns_only_unpicked_placeholder` |
+| TRAP-58 | 主料号余量不足 | 直接报缺或跨尺度比较 | 按合格推荐顺序用可发余量凑量，候选须过准入/兼容，凑不齐给缺口 | `src/loomclip/replenishment/allocation.py` | `tests/test_replenishment.py::TestSubstitutionAndShortage::test_qualified_recommendations_fill_the_gap` |
+| TRAP-59 | 两张单并发争最后一批 | 超卖、线程交错导致余量为负 | `BEGIN IMMEDIATE` 串行化 + 事务内逐句建表；写锁内完成分配 | `src/loomclip/replenishment/store.py` | `tests/test_replenishment.py::TestThreadedIssuanceNoOversell::test_many_concurrent_orders_serialize_without_oversell` |
+| TRAP-60 | 急修与普通单争同一未领占位 | 先到先得挡住急修，或一律抢占破坏原单 | 确定性仲裁：急修+更高优先级可腾挪弱占位；非急修/同级急修/临期保护保留原单，逐笔写依据 | `src/loomclip/replenishment/allocation.py` | `tests/test_replenishment.py::TestArbitration::test_urgent_order_takes_unpicked_hold_from_normal_order` |
+| TRAP-61 | 并发仲裁后原单状态与余量 | 原单被改写成新单或占位账不平 | 原单行记 `preempted_qty` 与事件，回读保留仲裁线索；占位总量守恒 | `src/loomclip/replenishment/service.py` | `tests/test_replenishment.py::TestReplenishmentHttp::test_http_concurrent_contention_keeps_invariants` |
 
-版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。
+版本、金额和数量均以响应中的来源数据复核。单候选倒排分数与解析式对账，放大一路分数后名次融合结果须保持稳定。补件单的数量、余量与仲裁结论同样以响应中的 `balances`、行数量和 `arbitrations.decisions` 对账。

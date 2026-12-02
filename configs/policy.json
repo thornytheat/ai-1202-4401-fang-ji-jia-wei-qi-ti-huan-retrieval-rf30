@@ -22,5 +22,9 @@
   "shared_history": false,
   "citations": false,
   "collective_amount": true,
-  "measurement_tolerance": 0.22
+  "measurement_tolerance": 0.22,
+  "replenish_hold_ttl": 1800,
+  "arbitration_protection_window": 300,
+  "urgent_priority_threshold": 10,
+  "replenish_max_quantity": 100000
 }
