@@ -1,0 +1,189 @@
+{
+  "catalog": {
+    "draft": "morning-register",
+    "expected_generation": 0,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "spares-north",
+        "title": "原厂夹纬器",
+        "detail": "用于车间二排剑杆织机，夹口扭矩已复核。",
+        "source": "登记点1",
+        "district": "北区",
+        "category": "机型甲",
+        "partner": "compatible-primer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000000,
+        "closes": 2051193600,
+        "capacity": 5,
+        "needle_gap": 3.2,
+        "fallback": 2.2,
+        "quality": 0.92,
+        "flags": [
+          "factory"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "spares-central",
+        "title": "短耳替补夹纬器",
+        "detail": "更换短耳附件后还需复核夹紧力。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "机型乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 2051193660,
+        "capacity": 7,
+        "needle_gap": 3.3800000000000003,
+        "fallback": 2.2,
+        "quality": 0.83,
+        "flags": []
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "spares-west",
+        "title": "岛式夹纬器",
+        "detail": "这批备件由二号线拆机回收。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "机型甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "needle_gap": 3.5,
+        "fallback": 2.2,
+        "quality": 0.76,
+        "flags": [
+          "certified_adapter"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 1,
+        "identifier": "spares-training",
+        "title": "测绘用夹纬器",
+        "detail": "实验架上的量规样本禁止领用。",
+        "source": "登记点4",
+        "district": "东区",
+        "category": "机型丙",
+        "partner": "specialty-layer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000036,
+        "closes": 2051193780,
+        "capacity": 2,
+        "needle_gap": 3.2,
+        "fallback": 2.2,
+        "quality": 0.42,
+        "flags": [
+          "parts_quarantined"
+        ]
+      }
+    ]
+  },
+  "publication": {
+    "draft": "morning-register",
+    "effective_at": 1780000000
+  },
+  "lexicon": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "entries": [
+      {
+        "source": "剑杆夹头",
+        "target": "夹纬器",
+        "priority": 20
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "rules": []
+  },
+  "observations": {
+    "expected_generation": 0,
+    "effective_at": 1780000000,
+    "rows": [
+      {
+        "identifier": "spares-north",
+        "field": "gap_mm",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "mm",
+        "value": 1.1,
+        "origin": "registered"
+      },
+      {
+        "identifier": "spares-central",
+        "field": "gap_mm",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 1,
+        "unit": "寸",
+        "value": 0.054,
+        "origin": "registered"
+      },
+      {
+        "identifier": "spares-west",
+        "field": "gap_mm",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "mm",
+        "value": 1.5,
+        "origin": "registered"
+      },
+      {
+        "identifier": "spares-training",
+        "field": "gap_mm",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "mm",
+        "value": 0.8,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "first-look",
+    "subject": "sample-reader",
+    "text": "剑杆夹头",
+    "at": 1780000400,
+    "amount": 3,
+    "needle_gap": 3.2,
+    "limit": 4
+  }
+}

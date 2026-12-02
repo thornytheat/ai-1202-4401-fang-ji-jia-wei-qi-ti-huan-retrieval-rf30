@@ -1,0 +1,250 @@
+{
+  "catalog": {
+    "draft": "late-feed",
+    "expected_generation": 1,
+    "changes": [
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "spares-new",
+        "title": "复检合格夹纬器",
+        "detail": "新版供货清单附夹口量具实测记录。",
+        "source": "登记点5",
+        "district": "南区",
+        "category": "机型乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000048,
+        "closes": 2051193840,
+        "capacity": 8,
+        "needle_gap": 3.2,
+        "fallback": 2.2,
+        "quality": 0.95,
+        "flags": [
+          "factory"
+        ]
+      },
+      {
+        "identifier": "spares-training",
+        "operation": "withdraw",
+        "sequence": 2
+      },
+      {
+        "operation": "upsert",
+        "sequence": 0,
+        "identifier": "spares-west",
+        "title": "岛式夹纬器",
+        "detail": "这批备件由二号线拆机回收。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "机型甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 5,
+        "needle_gap": 3.5,
+        "fallback": 2.2,
+        "quality": 0.76,
+        "flags": [
+          "certified_adapter"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "spares-west",
+        "title": "岛式夹纬器",
+        "detail": "这批备件由二号线拆机回收。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "机型甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 8,
+        "needle_gap": 3.5,
+        "fallback": 2.2,
+        "quality": 0.76,
+        "flags": [
+          "certified_adapter"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "spares-west",
+        "title": "岛式夹纬器",
+        "detail": "这批备件由二号线拆机回收。",
+        "source": "登记点3",
+        "district": "北区",
+        "category": "机型甲",
+        "partner": "specialty-layer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000024,
+        "closes": 2051193720,
+        "capacity": 9,
+        "needle_gap": 3.5,
+        "fallback": 2.2,
+        "quality": 0.76,
+        "flags": [
+          "certified_adapter"
+        ]
+      },
+      {
+        "operation": "upsert",
+        "sequence": 2,
+        "identifier": "spares-empty",
+        "title": "短耳替补夹纬器",
+        "detail": "更换短耳附件后还需复核夹紧力。",
+        "source": "登记点2",
+        "district": "中区",
+        "category": "机型乙",
+        "partner": "compatible-primer",
+        "tags": [
+          "夹纬器",
+          "织造机台"
+        ],
+        "audience": [
+          "public"
+        ],
+        "opens": 1780000012,
+        "closes": 1780000000,
+        "capacity": 7,
+        "needle_gap": 3.3800000000000003,
+        "fallback": 2.2,
+        "quality": 0.83,
+        "flags": []
+      }
+    ]
+  },
+  "publication": {
+    "draft": "late-feed",
+    "effective_at": 1780000600
+  },
+  "lexicon": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "entries": [
+      {
+        "source": "剑杆夹头",
+        "target": "",
+        "priority": 40
+      },
+      {
+        "source": "剑杆夹头",
+        "target": "夹纬器",
+        "priority": 23
+      },
+      {
+        "source": "织造机台",
+        "target": "夹纬器",
+        "priority": 12
+      }
+    ]
+  },
+  "policy": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rules": [
+      {
+        "kind": "suspend",
+        "selector": "identifier",
+        "subject": "spares-north",
+        "opens": 1780000600,
+        "closes": 2051193600,
+        "reason": "jaw_batch_quarantined"
+      }
+    ]
+  },
+  "observations": {
+    "expected_generation": 1,
+    "effective_at": 1780000600,
+    "rows": [
+      {
+        "identifier": "spares-new",
+        "field": "gap_mm",
+        "sampled": 1780000590,
+        "received": 1780000615,
+        "schema": 2,
+        "unit": "mm",
+        "value": 0.9,
+        "origin": "registered"
+      },
+      {
+        "identifier": "spares-central",
+        "field": "gap_mm",
+        "sampled": 1780000598,
+        "received": 1780000623,
+        "schema": 4,
+        "unit": "寸",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "spares-west",
+        "field": "gap_mm",
+        "sampled": 1780000900,
+        "received": 1780000925,
+        "schema": 2,
+        "unit": "mm",
+        "value": 0,
+        "origin": "registered"
+      },
+      {
+        "identifier": "spares-west",
+        "field": "gap_mm",
+        "sampled": 1780000612,
+        "received": 1780000608,
+        "schema": 2,
+        "unit": "mm",
+        "value": 20,
+        "origin": "registered"
+      },
+      {
+        "identifier": "spares-west",
+        "field": "unmapped_metric",
+        "sampled": 1780000240,
+        "received": 1780000265,
+        "schema": 2,
+        "unit": "mm",
+        "value": 1,
+        "origin": "registered"
+      }
+    ]
+  },
+  "query": {
+    "request_id": "after-feed",
+    "subject": "sample-reader",
+    "text": "剑杆夹头",
+    "at": 1780000680,
+    "amount": 3,
+    "needle_gap": 3.2,
+    "limit": 4
+  }
+}
